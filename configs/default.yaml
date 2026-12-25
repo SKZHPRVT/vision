@@ -1,0 +1,55 @@
+project:
+  name: vision
+  seed: 42
+  device: cpu
+  num_workers: 4
+data:
+  root: ./data
+  train_dir: ./data/train
+  test_dir: ./data/test
+  golden_dir: ./data/golden
+  image_size: 224
+  batch_size: 8
+  num_classes: 2
+  val_split: 0.2
+model:
+  backbone: resnet50
+  pretrained: true
+  dropout: 0.3
+  head: linear
+train:
+  epochs: 5
+  lr: 0.0003
+  weight_decay: 0.0001
+  optimizer: adamw
+  scheduler: cosine
+  label_smoothing: 0.1
+  early_stop_patience: 3
+physics:
+  exposure: 0.5
+  clahe: true
+  denoise: true
+  normalize: imagenet
+math_layer:
+  blur: 0.5
+  augmentation: medium
+  feature_norm: true
+cognition:
+  threshold: 0.5
+  temperature: 1.0
+  tta: false
+  ensemble: false
+navigator:
+  reference_epochs: 5
+  tune_steps: 10
+  tune_delta: 0.1
+  metric: accuracy
+  autotune_iters: 10
+  autotune_step: 0.08
+  autotune_tol: 0.05
+  autotune_patience: 3
+logging:
+  log_dir: ./logs
+  ckpt_dir: ./checkpoints
+  tensorboard: true
+  save_every: 5

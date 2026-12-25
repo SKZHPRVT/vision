@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Данные (пользователь кидает свои)
+data/raw/*
+data/train/*
+data/test/*
+data/golden/*
+!data/**/.gitkeep
+!data/raw/README.md
+
+# Артефакты обучения
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.json
+!checkpoints/.gitkeep
+
+# Логи
+logs/*.log
+logs/*.json
+logs/*.txt
+!logs/.gitkeep
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Специфичное
+tensorboard/
+runs/
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.onnx
+checkpoints/*.safetensors
+data/
+logs/
+__pycache__/
+.env
+venv/
+.venv/
