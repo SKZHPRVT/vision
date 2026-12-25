@@ -1,44 +1,44 @@
-# VISION — End-to-End Computer Vision Pipeline
+# VISION — сквозной пайплайн для задач компьютерного зрения
 
-A modular, reproducible PyTorch pipeline for rapid computer vision experimentation, multi-stage preprocessing, automated parameter tuning, and reference-based model diagnostics. Built and battle-tested for high-speed CV hackathon workflows.
+Модульный PyTorch-фреймворк для быстрого запуска экспериментов в компьютерном зрении, автоматического подбора параметров и диагностики качества модели относительно эталонной выборки. Проект создан и проверен в условиях хакатонов по CV.
 
-## Key Features
+## Основные возможности
 
-- **Modular CLI Execution:** Run the entire end-to-end pipeline or execute individual stages (`data`, `train`, `reference`, `autotune`, `diagnose`) with `--resume` checkpoint support.
-- **Configurable Processing Layers:**
-  - *Image Preprocessing (`physics`):* Exposure adjustment, CLAHE contrast enhancement, denoising, and ImageNet normalization.
-  - *Feature & Augmentation Layer (`math_layer`):* Configurable blur, augmentation policies, and feature normalization.
-  - *Inference Calibration (`cognition`):* Confidence thresholding, temperature scaling, Test-Time Augmentation (TTA), and ensembling support.
-- **Reference-Based Diagnostics (`navigator`):** Calibrates a clean baseline `(0, 0, 0)` on a `golden` validation split, iteratively auto-tunes decision axes (`X, Y, Z`) with early stopping patience, and evaluates test drift against the reference frame.
-- **Structured Observability:** Exports comprehensive JSON diagnostic reports (`logs/final_report.json`), tracks `Accuracy`, `Macro F1`, and `Top-3 Accuracy`, and integrates with TensorBoard.
+- **Гибкий запуск через CLI:** можно прогнать весь пайплайн целиком или запустить конкретный этап (`data`, `train`, `reference`, `autotune`, `diagnose`), а также продолжить работу с готовых весов (`--resume`).
+- **Настраиваемые слои обработки (через YAML-конфиг):**
+  - *Предобработка изображений (`physics`):* коррекция экспозиции, выравнивание контраста (CLAHE), шумоподавление и нормализация ImageNet.
+  - *Аугментации и признаки (`math_layer`):* размытие, настраиваемая сила аугментаций и нормализация признаков.
+  - *Калибровка предсказаний (`cognition`):* настройка порога уверенности, температурное сглаживание, Test-Time Augmentation (TTA) и ансамблирование.
+- **Диагностика по эталону (`navigator`):** строит базовый эталон `(0, 0, 0)` на проверочной выборке (`golden`), автоматически подбирает параметры по трём осям (`X, Y, Z`) до сходимости и выявляет отклонения модели на тестовых данных.
+- **Логирование и отчёты:** сохраняет подробный итоговый отчёт в JSON (`logs/final_report.json`), считает `Accuracy`, `Macro F1` и `Top-3 Accuracy`, а также пишет логи для TensorBoard.
 
-## Pipeline Stages
+## Этапы работы пайплайна
 
-1. **Data Preparation (`data`):** Splits raw images (`data/raw/<class>/*.jpg`) into `train`, `test`, and `golden` subsets.
-2. **Model Training (`train`):** Trains a configurable backbone (default: `ResNet-50`) using AdamW, Cosine Annealing LR scheduler, label smoothing, and early stopping.
-3. **Reference Calibration (`reference`):** Builds `reference.json` on the `golden` dataset to establish baseline behavior.
-4. **Iterative Auto-Tuning (`autotune`):** Optimizes `X, Y, Z` control parameters until convergence on the target metric.
-5. **Diagnostic Evaluation (`diagnose`):** Compares test predictions against the golden reference frame to surface edge-case anomalies and outputs `final_report.json`.
+1. **Подготовка данных (`data`):** автоматически разбивает исходные изображения из `data/raw/<класс>/*.jpg` на выборки `train`, `test` и `golden` (эталонную).
+2. **Обучение модели (`train`):** обучает нейросеть (по умолчанию `ResNet-50`) с оптимизатором AdamW, косинусным расписанием шага обучения, сглаживанием меток (label smoothing) и ранней остановкой (early stopping).
+3. **Калибровка эталона (`reference`):** формирует файл `reference.json` на выборке `golden` как точку отсчёта.
+4. **Автотюнинг (`autotune`):** итеративно подбирает параметры `X, Y, Z` для максимизации целевой метрики.
+5. **Диагностика (`diagnose`):** сравнивает предсказания на тесте с эталоном, находит сложные случаи и формирует `final_report.json`.
 
-## Project Structure
+## Структура проекта
 
-- `main.py` — Unified CLI entry point (`--config`, `--only`, `--resume`)
-- `configs/default.yaml` — Centralized YAML configuration for data, model, training, and tuning
-- `src/models/` — Model architectures (`Vision42Model`)
-- `src/navigator/` — Reference frame calibration and auto-tuning logic
-- `src/utils/` — Logging, YAML I/O, deterministic seeding, metrics (`accuracy`, `f1_macro`, `top3`), and JSON report generation
-- `scripts/` & `notebooks/` — Auxiliary scripts and exploratory analysis
-- `checkpoints/` & `logs/` — Saved model weights (`best.pt`), `reference.json`, TensorBoard logs, and `final_report.json`
+- `main.py` — единая точка входа с поддержкой аргументов `--config`, `--only`, `--resume`
+- `configs/default.yaml` — единый конфиг для данных, архитектуры, обучения и автотюнинга
+- `src/models/` — архитектура модели (`Vision42Model`)
+- `src/navigator/` — логика расчёта эталона и автотюнинга
+- `src/utils/` — логирование, работа с конфигами, фиксация seed, расчёт метрик и генерация JSON-отчётов
+- `scripts/` и `notebooks/` — вспомогательные скрипты и исследовательские ноутбуки
+- `checkpoints/` и `logs/` — сохранённые веса (`best.pt`), `reference.json`, логи TensorBoard и `final_report.json`
 
-## Quick Start
+## Быстрый старт
 
-1. **Create and activate a virtual environment:**
+1. **Создайте и активируйте виртуальное окружение:**
    `python3 -m venv .venv && source .venv/bin/activate`
-2. **Install dependencies:**
+2. **Установите зависимости:**
    `pip install -r requirements.txt`
-3. **Prepare your dataset:**
-   Place labeled images inside `data/raw/<class_name>/`.
-4. **Run the full pipeline:**
+3. **Подготовьте данные:**
+   Разложите изображения по папкам классов: `data/raw/<название_класса>/`.
+4. **Запустите весь пайплайн:**
    `python main.py --config configs/default.yaml`
-5. **Run specific stages or resume from checkpoint:**
-   `python main.py --resume` or `python main.py --only diagnose`
+5. **Запуск отдельных этапов или продолжение с чекпоинта:**
+   `python main.py --resume` или `python main.py --only diagnose`
